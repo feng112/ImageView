@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: file:;">
+  <title>图片管理器</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="splash-screen" id="splash-screen">
+    <div class="splash-content">
+      <div class="splash-header">
+        <div class="splash-logo">
+          <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2" />
+            <circle cx="8.5" cy="8.5" r="1.5" />
+            <path d="M21 15l-5-5L5 21" />
+          </svg>
+        </div>
+        <div class="splash-title">图片管理器</div>
+      </div>
+      <div class="splash-progress">
+        <div class="splash-progress-bar">
+          <div class="splash-progress-fill" id="splash-progress-fill"></div>
+        </div>
+      </div>
+      <div class="splash-status" id="splash-status">正在初始化...</div>
+    </div>
+  </div>
+  
+  <div class="app-container" id="app-container" style="display: none;">
+    <div class="title-bar">
+      <div class="title-bar-drag">
+      </div>
+      <div class="title-bar-controls">
+        <div class="settings-dropdown">
+          <button class="settings-btn" id="settings-btn" title="设置">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M10.325 4.317c.426 -1.756 2.924 -1.756 3.35 0a1.724 1.724 0 0 0 2.573 1.066c1.543 -.94 3.31 .826 2.37 2.37a1.724 1.724 0 0 0 1.065 2.572c1.756 .426 1.756 2.924 0 3.35a1.724 1.724 0 0 0 -1.066 2.573c.94 1.543 -.826 3.31 -2.37 2.37a1.724 1.724 0 0 0 -2.572 1.065c-.426 1.756 -2.924 1.756 -3.35 0a1.724 1.724 0 0 0 -2.573 -1.066c-1.543 .94 -3.31 -.826 -2.37 -2.37a1.724 1.724 0 0 0 -1.065 -2.572c-1.756 -.426 -1.756 -2.924 0 -3.35a1.724 1.724 0 0 0 1.066 -2.573c-.94 -1.543 .826 -3.31 2.37 -2.37c1 .608 2.296 .07 2.572 -1.065z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+          </button>
+          <div class="settings-dropdown-menu" id="settings-dropdown-menu">
+            <a href="#" class="dropdown-item" id="shortcuts-menu-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="4" width="20" height="16" rx="2" />
+                <path d="M6 8h.01" />
+                <path d="M10 8h.01" />
+                <path d="M14 8h.01" />
+                <path d="M18 8h.01" />
+                <path d="M6 12h.01" />
+                <path d="M18 12h.01" />
+                <path d="M6 16h12" />
+              </svg>
+              快捷键
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item" id="thumbnail-location-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h6v6h-6z" />
+                <path d="M14 4h6v6h-6z" />
+                <path d="M4 14h6v6h-6z" />
+                <path d="M14 14h6v6h-6z" />
+              </svg>
+              缩略图缓存位置
+            </a>
+            <div class="dropdown-divider"></div>
+            <a href="#" class="dropdown-item danger" id="clear-database-item">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+              </svg>
+              清空数据库
+            </a>
+          </div>
+        </div>
+      </div>
+      <div class="window-controls">
+        <button class="control-btn minimize" id="minimize-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button class="control-btn maximize" id="maximize-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="4" width="16" height="16" rx="2" />
+          </svg>
+        </button>
+        <button class="control-btn close" id="close-btn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6l-12 12" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="main-content">
+      <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+          <span class="sidebar-title">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M22 19a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h7l2 3h7a2 2 0 0 1 2 2v6z" />
+            </svg>
+            文件夹
+          </span>
+        </div>
+        <div class="sidebar-content">
+          <div class="folder-list" id="folder-list"></div>
+        </div>
+      </div>
+
+      <div class="content-area">
+        <div class="top-nav">
+        <div class="nav-tabs">
+          <button class="back-btn" id="back-to-folder" title="返回上一文件夹" style="display: none;">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 12H5" />
+              <path d="M12 19l-7 -7l7 -7" />
+            </svg>
+          </button>
+          <a href="#" class="nav-tab active" data-view="all">
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 4h6v6h-6z" />
+                <path d="M14 4h6v6h-6z" />
+                <path d="M4 14h6v6h-6z" />
+                <path d="M14 14h6v6h-6z" />
+              </svg>
+            </span>
+            <span class="tab-text">全部图片</span>
+          </a>
+          <a href="#" class="nav-tab" data-view="temp-favorites">
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 4h6a2 2 0 0 1 2 2v14l-5 -3l-5 3v-14a2 2 0 0 1 2 -2" />
+              </svg>
+            </span>
+            <span class="tab-text">临时收藏</span>
+            <span class="tab-badge" id="temp-favorites-count" style="display: none;">0</span>
+          </a>
+          <a href="#" class="nav-tab" data-view="favorites">
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 17.75l-6.172 3.245l1.179 -6.873l-5 -4.867l6.9 -1l3.086 -6.253l3.086 6.253l6.9 1l-5 4.867l1.179 6.873z" />
+              </svg>
+            </span>
+            <span class="tab-text">收藏</span>
+          </a>
+          <a href="#" class="nav-tab" data-view="trash">
+            <span class="tab-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+              </svg>
+            </span>
+            <span class="tab-text">回收站</span>
+            <span class="tab-badge" id="trash-count" style="display: none;">0</span>
+          </a>
+        </div>
+        <div class="nav-actions">
+          <button class="action-btn primary" id="import-btn">
+            <span class="action-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                <polyline points="7,9 12,4 17,9" />
+                <line x1="12" y1="4" x2="12" y2="16" />
+              </svg>
+            </span>
+            <span class="action-text">导入图片</span>
+          </button>
+          <button class="action-btn" id="import-folder-btn">
+            <span class="action-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M22 19a2 2 0 0 1 -2 2h-16a2 2 0 0 1 -2 -2v-11a2 2 0 0 1 2 -2h7l2 3h7a2 2 0 0 1 2 2v6z" />
+              </svg>
+            </span>
+            <span class="action-text">导入文件夹</span>
+          </button>
+          <button class="action-btn icon-only" id="refresh-btn" title="刷新">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M20 11a8.1 8.1 0 0 0 -15.5 -2m-.5 -4v4h4" />
+              <path d="M4 13a8.1 8.1 0 0 0 15.5 2m.5 4v-4h-4" />
+            </svg>
+          </button>
+        
+          <div class="view-toggle">
+                      <button class="view-btn active" data-view="grid" title="网格视图">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <rect x="4" y="4" width="6" height="6" rx="1" />
+                          <rect x="14" y="4" width="6" height="6" rx="1" />
+                          <rect x="4" y="14" width="6" height="6" rx="1" />
+                          <rect x="14" y="14" width="6" height="6" rx="1" />
+                        </svg>
+                      </button>
+                      <button class="view-btn" data-view="list" title="列表视图">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                          <line x1="8" y1="6" x2="21" y2="6" />
+                          <line x1="8" y1="12" x2="21" y2="12" />
+                          <line x1="8" y1="18" x2="21" y2="18" />
+                          <line x1="3" y1="6" x2="3.01" y2="6" />
+                          <line x1="3" y1="12" x2="3.01" y2="12" />
+                          <line x1="3" y1="18" x2="3.01" y2="18" />
+                        </svg>
+                      </button>
+                    </div>
+        </div>
+      </div>
+
+      <div class="content-wrapper">
+        <div class="temp-favorites-header" id="temp-favorites-header" style="display: none;">
+          <span class="temp-favorites-header-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 4h6a2 2 0 0 1 2 2v14l-5 -3l-5 3v-14a2 2 0 0 1 2 -2" />
+            </svg>
+          </span>
+          <span class="temp-favorites-header-text">临时收藏 - <span id="temp-favorites-header-count">0</span> 个文件</span>
+          <button class="action-btn small" id="export-temp-favorites-btn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+              <polyline points="7,11 12,16 17,11" />
+              <line x1="12" y1="16" x2="12" y2="4" />
+            </svg>
+            导出文件
+          </button>
+          <button class="action-btn small" id="clear-temp-favorites-btn">清空临时收藏</button>
+        </div>
+        <div class="image-grid" id="image-grid"></div>
+        
+        <div class="empty-state" id="empty-state">
+          <div class="empty-illustration">
+            <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" ry="2" />
+              <circle cx="8.5" cy="8.5" r="1.5" />
+              <polyline points="21,15 16,10 5,21" />
+            </svg>
+          </div>
+          <h3>还没有图片</h3>
+          <p>导入图片开始管理您的图片库</p>
+          <button class="action-btn primary large" id="empty-import-btn">
+            <span class="action-icon">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2" />
+                <polyline points="7,9 12,4 17,9" />
+                <line x1="12" y1="4" x2="12" y2="16" />
+              </svg>
+            </span>
+            <span class="action-text">导入图片</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="trash-bar" id="trash-bar" style="display: none;">
+        <div class="trash-bar-content">
+          <span class="trash-bar-icon">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 7h16" />
+              <path d="M10 11v6" />
+              <path d="M14 11v6" />
+              <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+              <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+            </svg>
+          </span>
+          <span class="trash-bar-text">回收站中有 <span id="trash-bar-count">0</span> 张图片</span>
+          <button class="action-btn small" id="empty-trash-btn">清空回收站</button>
+          <button class="action-btn primary small" id="restore-all-btn">全部恢复</button>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="scan-progress-bar" id="scan-progress-bar" style="display: none;">
+      <div class="scan-progress-content">
+        <span class="scan-progress-text" id="scan-progress-text">正在扫描文件夹...</span>
+        <div class="scan-progress-track">
+          <div class="scan-progress-fill" id="scan-progress-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="image-preview-modal" id="preview-modal">
+      <div class="preview-overlay"></div>
+      <div class="preview-container">
+        <div class="preview-header">
+          <div class="preview-info">
+            <span class="preview-filename" id="preview-filename">image.jpg</span>
+            <span class="preview-meta" id="preview-meta">1920 x 1080 | 2.5 MB</span>
+          </div>
+          <div class="preview-actions">
+            <button class="preview-btn" id="preview-favorite" title="收藏">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" />
+              </svg>
+            </button>
+            <button class="preview-btn" id="preview-fullscreen" title="全屏">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8v-2a2 2 0 0 1 2 -2h2" />
+                <path d="M4 16v2a2 2 0 0 0 2 2h2" />
+                <path d="M16 4h2a2 2 0 0 1 2 2v2" />
+                <path d="M16 20h2a2 2 0 0 0 2 -2v-2" />
+              </svg>
+            </button>
+            <button class="preview-btn" id="preview-delete" title="移至回收站">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 7h16" />
+                <path d="M10 11v6" />
+                <path d="M14 11v6" />
+                <path d="M5 7l1 12a2 2 0 0 0 2 2h8a2 2 0 0 0 2 -2l1 -12" />
+                <path d="M9 7v-3a1 1 0 0 1 1 -1h4a1 1 0 0 1 1 1v3" />
+              </svg>
+            </button>
+            <button class="preview-btn close" id="preview-close" title="关闭">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M18 6l-12 12" />
+                <path d="M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+        </div>
+        <div class="preview-content">
+          <button class="nav-arrow prev" id="preview-prev">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M15 6l-6 6l6 6" />
+            </svg>
+          </button>
+          <div class="preview-image-container">
+            <img src="" alt="Preview" id="preview-image">
+            <video src="" alt="Preview" id="preview-video" controls style="display: none; max-width: 100%; max-height: calc(100vh - 180px);"></video>
+          </div>
+          <button class="nav-arrow next" id="preview-next">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 6l6 6l-6 6" />
+            </svg>
+          </button>
+        </div>
+        <div class="preview-thumbnails" id="preview-thumbnails"></div>
+      </div>
+    </div>
+
+    <div class="fullscreen-modal" id="fullscreen-modal">
+      <div class="fullscreen-edge-nav fullscreen-edge-left" id="fullscreen-edge-left">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M15 6l-6 6l6 6" />
+        </svg>
+      </div>
+      <div class="fullscreen-edge-nav fullscreen-edge-right" id="fullscreen-edge-right">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M9 6l6 6l-6 6" />
+        </svg>
+      </div>
+      <img src="" alt="Fullscreen" id="fullscreen-image" style="display: none;">
+      <video src="" alt="Fullscreen" id="fullscreen-video" controls style="display: none; max-width: 100%; max-height: 100%;"></video>
+      <div class="fullscreen-controls" id="fullscreen-controls">
+        <button class="fullscreen-btn" id="fullscreen-prev" title="上一张">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M15 6l-6 6l6 6" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn" id="fullscreen-zoom-in" title="放大">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 5v14" />
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn" id="fullscreen-zoom-out" title="缩小">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn" id="fullscreen-zoom-reset" title="重置">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn" id="fullscreen-favorite" title="收藏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="12,2 15.09,8.26 22,9.27 17,14.14 18.18,21.02 12,17.77 5.82,21.02 7,14.14 2,9.27 8.91,8.26 12,2" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn" id="fullscreen-next" title="下一张">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 6l6 6l-6 6" />
+          </svg>
+        </button>
+        <button class="fullscreen-btn fullscreen-close" id="fullscreen-close" title="退出全屏">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M18 6l-12 12" />
+            <path d="M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="shortcuts-modal" id="shortcuts-modal">
+      <div class="shortcuts-modal-content">
+        <div class="shortcuts-modal-header">
+          <h2>快捷键</h2>
+          <button class="shortcuts-close" id="shortcuts-close">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M18 6l-12 12" />
+              <path d="M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+        <div class="shortcuts-modal-body">
+          <table class="shortcuts-table">
+            <thead>
+              <tr>
+                <th>快捷键</th>
+                <th>功能</th>
+                <th>说明</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td colspan="3" style="font-weight: 600; padding: 8px 0; color: var(--primary-color);">预览 / 全屏模式</td>
+              </tr>
+              <tr>
+                <td><kbd>F</kbd></td>
+                <td>全屏</td>
+                <td>在预览模式下进入全屏</td>
+              </tr>
+              <tr>
+                <td><kbd>←</kbd> / <kbd>→</kbd></td>
+                <td>切换图片</td>
+                <td>切换上/下一张图片</td>
+              </tr>
+              <tr>
+                <td><kbd>+</kbd> / <kbd>-</kbd></td>
+                <td>缩放</td>
+                <td>放大/缩小图片</td>
+              </tr>
+              <tr>
+                <td><kbd>0</kbd></td>
+                <td>重置缩放</td>
+                <td>重置图片缩放到原始大小</td>
+              </tr>
+              <tr>
+                <td>滚轮</td>
+                <td>缩放图片</td>
+                <td>以鼠标位置为中心缩放图片</td>
+              </tr>
+              <tr>
+                <td>鼠标拖动</td>
+                <td>平移图片</td>
+                <td>放大后可拖动平移查看图片</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
+                <td>收藏/取消收藏</td>
+                <td>收藏或取消收藏当前图片</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>D</kbd></td>
+                <td>临时收藏</td>
+                <td>将当前图片添加到临时收藏夹</td>
+              </tr>
+              <tr>
+                <td><kbd>Space</kbd></td>
+                <td>播放/暂停</td>
+                <td>视频预览时控制播放暂停</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>退出</td>
+                <td>退出全屏或预览模式</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="font-weight: 600; padding: 8px 0; color: var(--primary-color);">网格模式（选中图片后）</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>C</kbd></td>
+                <td>复制图片</td>
+                <td>复制选中的图片到剪贴板</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>F</kbd></td>
+                <td>收藏/取消收藏</td>
+                <td>收藏或取消收藏选中的图片</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + <kbd>D</kbd></td>
+                <td>临时收藏</td>
+                <td>将选中的图片添加到临时收藏夹</td>
+              </tr>
+              <tr>
+                <td><kbd>Delete</kbd></td>
+                <td>删除</td>
+                <td>将选中的图片移到回收站</td>
+              </tr>
+              <tr>
+                <td><kbd>Esc</kbd></td>
+                <td>取消选择</td>
+                <td>取消所有图片的选中状态</td>
+              </tr>
+              <tr>
+                <td colspan="3" style="font-weight: 600; padding: 8px 0; color: var(--primary-color);">通用</td>
+              </tr>
+              <tr>
+                <td><kbd>Ctrl</kbd> + 滚轮</td>
+                <td>调整列数</td>
+                <td>在网格模式下调整图片列数</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="confirm-modal" id="confirm-modal">
+      <div class="confirm-modal-content">
+        <div class="confirm-modal-header">
+          <span class="confirm-modal-title" id="confirm-modal-title">确认</span>
+        </div>
+        <div class="confirm-modal-body">
+          <p id="confirm-modal-message">确定要执行此操作吗？</p>
+        </div>
+        <div class="confirm-modal-footer">
+          <button class="action-btn" id="confirm-modal-cancel">取消</button>
+          <button class="action-btn primary" id="confirm-modal-ok">确定</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="import-progress-modal" id="import-progress-modal">
+      <div class="import-progress-content">
+        <div class="import-progress-header">
+          <span class="import-progress-title">正在导入</span>
+          <span class="import-progress-count" id="import-progress-count">0 / 0</span>
+        </div>
+        <div class="import-progress-bar">
+          <div class="import-progress-fill" id="import-progress-fill"></div>
+        </div>
+        <div class="import-progress-status" id="import-progress-status">正在扫描文件夹...</div>
+      </div>
+    </div>
+
+    <div class="toast-container" id="toast-container"></div>
+  </div>
+
+  <script src="renderer.js"></script>
+</body>
+</html>
